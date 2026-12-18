@@ -6,17 +6,24 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct Node {
-    void *key;
-    struct Node *left, *right;
-    bool red;
-} Node;
+#include "rb_internal.h"
 
-struct RBTree {
-    Node *root;
-    size_t width, count;
-    DsCompare compare;
-};
+// Compute both summaries from children in constant time, including after rotations.
+static int maximum(const Node *n) {
+    int value = n->endpoint ? n->endpoint(n->key) : 0;
+    if (n->left && n->left->maximum > value) {
+        value = n->left->maximum;
+    }
+    if (n->right && n->right->maximum > value) {
+        value = n->right->maximum;
+    }
+    return value;
+}
+
+static void refresh(Node *n) {
+    n->size = 1 + rb_nodes(n->left) + rb_nodes(n->right);
+    n->maximum = maximum(n);
+}
 
 RBTree *rb_create(size_t width, DsCompare compare) {
     if (!width || !compare) {
@@ -24,7 +31,7 @@ RBTree *rb_create(size_t width, DsCompare compare) {
     }
     RBTree *t = malloc(sizeof *t);
     if (t) {
-        *t = (RBTree){NULL, width, 0, compare};
+        *t = (RBTree){NULL, width, 0, compare, NULL};
     }
     return t;
 }
@@ -67,6 +74,8 @@ static Node *left(Node *n) {
     r->left = n;
     r->red = n->red;
     n->red = true;
+    refresh(n);
+    refresh(r);
     return r;
 }
 
@@ -76,6 +85,8 @@ static Node *right(Node *n) {
     l->right = n;
     l->red = n->red;
     n->red = true;
+    refresh(n);
+    refresh(l);
     return l;
 }
 
@@ -96,6 +107,7 @@ static Node *fix(Node *n) {
     if (red(n->left) && red(n->right)) {
         flip(n);
     }
+    refresh(n);
     return n;
 }
 
@@ -128,6 +140,8 @@ DsStatus rb_insert(RBTree *t, const void *key) {
         return DS_NOMEM;
     }
     memcpy(item->key, key, t->width);
+    item->endpoint = t->endpoint;
+    refresh(item);
     t->root = put(t->root, item, t->compare);
     t->root->red = false;
     t->count++;
@@ -213,6 +227,9 @@ static int check(Node *n, DsCompare compare, const void *lo, const void *hi,
         return 1;
     }
     (*count)++;
+    if (n->size != 1 + rb_nodes(n->left) + rb_nodes(n->right) || n->maximum != maximum(n)) {
+        return -1;
+    }
     if (red(n->right) || (n->red && red(n->left)) || (lo && compare(n->key, lo) <= 0) ||
         (hi && compare(n->key, hi) >= 0)) {
         return -1;

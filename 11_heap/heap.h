@@ -25,4 +25,6 @@ DsStatus heap_pop(Heap *h, void *out);
 
 /** Release owned memory. Passing NULL is safe. */
 void heap_destroy(Heap *h);
+/** Use at least two children per parent. heap_create defaults to two. */
+Heap *heap_create_dary(size_t width, DsCompare compare, size_t arity);
 #endif

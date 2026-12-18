@@ -10,19 +10,23 @@
 
 struct Heap {
     Array *items;
-    size_t width;
+    size_t width, arity;
     DsCompare compare;
 };
 
 Heap *heap_create(size_t width, DsCompare compare) {
-    if (!width || !compare) {
+    return heap_create_dary(width, compare, 2);
+}
+
+Heap *heap_create_dary(size_t width, DsCompare compare, size_t arity) {
+    if (!width || !compare || arity < 2) {
         return NULL;
     }
     Heap *h = malloc(sizeof *h);
     if (!h) {
         return NULL;
     }
-    *h = (Heap){array_create(sizeof(void *)), width, compare};
+    *h = (Heap){array_create(sizeof(void *)), width, arity, compare};
     if (!h->items) {
         free(h);
         return NULL;
@@ -57,7 +61,7 @@ DsStatus heap_push(Heap *h, const void *value) {
     }
     // Move parents down until the new item fits.
     while (i) {
-        size_t parent = (i - 1) / 2;
+        size_t parent = (i - 1) / h->arity;
         void *p = at(h, parent);
         if (h->compare(p, item) <= 0) {
             break;
@@ -97,11 +101,13 @@ DsStatus heap_pop(Heap *h, void *out) {
     if (!n) {
         return DS_OK;
     }
-    // A parent has a left child exactly when its index is below n/2.
-    while (i < n / 2) {
-        size_t child = 2 * i + 1;
-        if (child + 1 < n && h->compare(at(h, child + 1), at(h, child)) < 0) {
-            child++;
+    // Bound the parent first so multiplication cannot overflow.
+    while (n >= 2 && i <= (n - 2) / h->arity) {
+        size_t first = h->arity * i + 1, child = first;
+        for (size_t offset = 1; offset < h->arity && offset < n - first; offset++) {
+            if (h->compare(at(h, first + offset), at(h, child)) < 0) {
+                child = first + offset;
+            }
         }
         void *p = at(h, child);
         if (h->compare(last, p) <= 0) {

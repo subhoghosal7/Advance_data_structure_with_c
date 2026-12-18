@@ -14,6 +14,19 @@ static int compare(const void *a, const void *b) {
 }
 
 int main(void) {
+    assert(!heap_create_dary(sizeof(int), compare, 1));
+    for (size_t d = 2; d <= 10; d++) {
+        Heap *multi = heap_create_dary(sizeof(int), compare, d);
+        assert(multi);
+        for (int j = 499; j >= 0; j--) {
+            assert(heap_push(multi, &j) == DS_OK);
+        }
+        for (int j = 0; j < 500; j++) {
+            int result;
+            assert(heap_pop(multi, &result) == DS_OK && result == j);
+        }
+        heap_destroy(multi);
+    }
     Heap *h = heap_create(sizeof(int), compare);
     assert(h);
     int v[10000], x;
