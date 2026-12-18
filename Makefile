@@ -2,8 +2,8 @@ CC ?= cc
 BUILD ?= build
 CFLAGS ?= -O2 -g
 WARN = -std=c17 -Wall -Wextra -Wpedantic -Werror
-MODULES = slist dlist clist array stack queue hash bst avl heap dsu rbtree btree fib graph
-CPPFLAGS += -Iinclude $(addprefix -I,$(wildcard [01]*_*))
+MODULES = slist dlist clist array stack queue hash bst avl heap dsu rbtree btree fib graph order interval range binomial veb direct probe linkedsets matrix fenwick segment trie deque perfect
+CPPFLAGS += -Iinclude $(addprefix -I,$(wildcard [0-9]*_*))
 LIBS = $(MODULES:%=$(BUILD)/lib%.a)
 DEMOS = $(MODULES:%=$(BUILD)/demo-%)
 TESTS = $(MODULES:%=$(BUILD)/test-%)
@@ -63,8 +63,8 @@ $(eval $(call module,graph,16_graph,heap dsu stack queue slist array))
 # Local developer tooling is isolated from the student build.
 FORMATTER := $(if $(wildcard .venv/bin/clang-format),.venv/bin/clang-format,clang-format)
 CMAKE := $(if $(wildcard .venv/bin/cmake),.venv/bin/cmake,cmake)
-SOURCES := $(wildcard [01]*_*/*.c tests/*.c examples/consumer/*.c)
-HEADERS := $(wildcard [01]*_*/*.h include/*.h)
+SOURCES := $(wildcard [0-9]*_*/*.c tests/*.c examples/consumer/*.c)
+HEADERS := $(wildcard [0-9]*_*/*.h include/*.h)
 .PHONY: env format lint check package
 env:
 	./scripts/bootstrap.sh
@@ -84,3 +84,17 @@ lint-module:
 	@test -n "$(FOLDER)"
 	$(FORMATTER) --dry-run --Werror $(wildcard $(FOLDER)/*.[ch]) $(wildcard include/*.h)
 	$(CC) $(CPPFLAGS) $(WARN) -Wshadow -Wstrict-prototypes -Wconversion -Wformat=2 -fsyntax-only $(wildcard $(FOLDER)/*.c)
+$(eval $(call module,order,17_order,rbtree))
+$(eval $(call module,interval,18_interval,rbtree))
+$(eval $(call module,range,19_range,))
+$(eval $(call module,binomial,20_binomial,))
+$(eval $(call module,veb,21_veb,))
+$(eval $(call module,direct,22_direct,array))
+$(eval $(call module,probe,23_probe,array))
+$(eval $(call module,linkedsets,24_linkedsets,))
+$(eval $(call module,matrix,25_matrix,graph heap dsu stack queue slist array))
+$(eval $(call module,fenwick,26_fenwick,))
+$(eval $(call module,segment,27_segment,))
+$(eval $(call module,trie,28_trie,))
+$(eval $(call module,deque,29_deque,dlist))
+$(eval $(call module,perfect,30_perfect,))
