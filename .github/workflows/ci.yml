@@ -1,0 +1,30 @@
+name: C17 verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        compiler: [gcc, clang]
+    env:
+      CC: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: ./setup.sh
+      - run: ./lint.sh
+      - run: ./build.sh -j2
+      - run: ./test.sh && ./run.sh
+      - run: make sanitize
+      - run: make allocations && scripts/verify-modules.sh
+        if: matrix.compiler == 'gcc'
+      - run: scripts/verify-install.sh
+      - run: make package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clrs-c-${{ matrix.compiler }}
+          path: build/package/*.tar.gz

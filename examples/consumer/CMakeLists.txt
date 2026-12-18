@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.20)
+project(Campus C)
+find_package(CLRS 1.1 CONFIG REQUIRED COMPONENTS graph)
+add_executable(campus main.c)
+target_link_libraries(campus PRIVATE CLRS::graph)
