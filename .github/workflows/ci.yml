@@ -17,6 +17,7 @@ jobs:
           python-version: '3.12'
       - run: ./setup.sh
       - run: ./lint.sh
+      - run: scripts/verify-upgrade.sh
       - run: ./build.sh -j2
       - run: ./test.sh && ./run.sh
       - run: make sanitize

@@ -1,5 +1,11 @@
 # Release history
 
+## 1.3.1
+
+- Avoid duplicate main definitions when a pre-1.3 build directory remains after an upgrade.
+- Recompile once when adopting the shared layout and isolate generated dependencies in build/deps/.
+- Restrict each executable to one source entry point and its required archives.
+
 ## 1.3.0
 
 - Consolidated implementations, headers, tests and examples into shared directories.

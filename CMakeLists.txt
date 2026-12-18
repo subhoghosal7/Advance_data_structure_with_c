@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(CLRS VERSION 1.3.0 LANGUAGES C)
+project(CLRS VERSION 1.3.1 LANGUAGES C)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(CTest)

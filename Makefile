@@ -1,5 +1,8 @@
 CC ?= cc
 BUILD ?= build
+# Keep dependency files separate from pre-1.3 builds with per-module sources.
+DEPDIR := $(BUILD)/deps
+LAYOUT := $(DEPDIR)/.shared-layout
 CFLAGS ?= -O2 -g
 WARN = -std=c17 -Wall -Wextra -Wpedantic -Werror
 MODULES = slist dlist clist array stack queue hash bst avl heap dsu rbtree btree fib graph order interval range binomial veb direct probe linkedsets matrix fenwick segment trie deque perfect
@@ -19,16 +22,21 @@ clean:
 	rm -rf build
 $(BUILD):
 	mkdir -p $@
+# A missing marker forces one rebuild, even if old binaries have newer timestamps.
+$(LAYOUT): Makefile | $(BUILD)
+	mkdir -p $(DEPDIR)
+	touch $@
 $(BUILD)/lib%.a: $(BUILD)/%.o
 	$(AR) rcs $@ $<
+# Link only the designated entry point ($<) and static archives.
 # The second argument lists static dependencies in linker order.
 define module
-$(BUILD)/$(1).o: src/$(1).c | $(BUILD)
-	$$(CC) $$(CPPFLAGS) $$(WARN) $$(CFLAGS) -MMD -MP -c $$< -o $$@
-$(BUILD)/demo-$(1): examples/$(1).c $(BUILD)/lib$(1).a $$(addprefix $(BUILD)/lib,$$(addsuffix .a,$(2))) | $(BUILD)
-	$$(CC) $$(CPPFLAGS) $$(WARN) $$(CFLAGS) -MMD -MP -MF $$@.d $$(filter %.c %.a,$$^) $$(LDFLAGS) -o $$@
-$(BUILD)/test-$(1): tests/test_$(1).c $(BUILD)/lib$(1).a $$(addprefix $(BUILD)/lib,$$(addsuffix .a,$(2))) | $(BUILD)
-	$$(CC) $$(CPPFLAGS) $$(WARN) $$(CFLAGS) -MMD -MP -MF $$@.d $$(filter %.c %.a,$$^) $$(LDFLAGS) -o $$@
+$(BUILD)/$(1).o: src/$(1).c $(LAYOUT) | $(BUILD)
+	$$(CC) $$(CPPFLAGS) $$(WARN) $$(CFLAGS) -MMD -MP -MF $(DEPDIR)/$(1).d -c $$< -o $$@
+$(BUILD)/demo-$(1): examples/$(1).c $(BUILD)/lib$(1).a $$(addprefix $(BUILD)/lib,$$(addsuffix .a,$(2))) $(LAYOUT) | $(BUILD)
+	$$(CC) $$(CPPFLAGS) $$(WARN) $$(CFLAGS) -MMD -MP -MF $(DEPDIR)/$$(@F).d $$< $$(filter %.a,$$^) $$(LDFLAGS) -o $$@
+$(BUILD)/test-$(1): tests/test_$(1).c $(BUILD)/lib$(1).a $$(addprefix $(BUILD)/lib,$$(addsuffix .a,$(2))) $(LAYOUT) | $(BUILD)
+	$$(CC) $$(CPPFLAGS) $$(WARN) $$(CFLAGS) -MMD -MP -MF $(DEPDIR)/$$(@F).d $$< $$(filter %.a,$$^) $$(LDFLAGS) -o $$@
 $(1): $(BUILD)/test-$(1) $(BUILD)/demo-$(1)
 	./$(BUILD)/test-$(1)
 	./$(BUILD)/demo-$(1)
@@ -62,11 +70,11 @@ $(eval $(call module,segment,))
 $(eval $(call module,trie,))
 $(eval $(call module,deque,dlist))
 $(eval $(call module,perfect,))
--include $(wildcard $(BUILD)/*.d)
+-include $(wildcard $(DEPDIR)/*.d)
 
 .PHONY: lab allocations
-$(BUILD)/lab: examples/lab.c $(BUILD)/libavl.a $(BUILD)/libbst.a $(BUILD)/libstack.a $(BUILD)/libqueue.a $(BUILD)/libhash.a $(BUILD)/libclist.a $(BUILD)/libslist.a $(BUILD)/libarray.a | $(BUILD)
-	$(CC) $(CPPFLAGS) $(WARN) $(CFLAGS) -MMD -MP -MF $@.d $(filter %.c %.a,$^) $(LDFLAGS) -o $@
+$(BUILD)/lab: examples/lab.c $(BUILD)/libavl.a $(BUILD)/libbst.a $(BUILD)/libstack.a $(BUILD)/libqueue.a $(BUILD)/libhash.a $(BUILD)/libclist.a $(BUILD)/libslist.a $(BUILD)/libarray.a $(LAYOUT) | $(BUILD)
+	$(CC) $(CPPFLAGS) $(WARN) $(CFLAGS) -MMD -MP -MF $(DEPDIR)/$(@F).d $< $(filter %.a,$^) $(LDFLAGS) -o $@
 lab: $(BUILD)/lab
 	./$(BUILD)/lab
 allocations:

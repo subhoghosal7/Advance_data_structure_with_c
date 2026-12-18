@@ -50,6 +50,16 @@ source .venv/bin/activate
 
 The scripts work without activation after setup. Plain builds, tests and demos work offline. Use `deactivate` when finished if you activated the environment.
 
+## Upgrading an existing checkout
+
+Extract new releases into a fresh directory to keep local changes and Git history separate. If an older ZIP was already unpacked over the same directory, run the following from the project root. The clean target removes generated files under `build/`, including local install and packaging outputs. It leaves source files and the environment intact.
+
+```sh
+make clean && ./build.sh -j4 && ./test.sh && ./run.sh
+```
+
+Starting with v1.3.1, Make ignores legacy dependency files directly under `build/`. Each executable links only its own entry point.
+
 ## Shared layout
 
 | Directory | Purpose | Example |
