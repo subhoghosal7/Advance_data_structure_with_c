@@ -1,5 +1,12 @@
 # Release history
 
+## 1.2.0
+
+- Added 14 teaching packages covering augmentation, search, hashing, priority queues and alternate representations.
+- Extended the binary heap to support configurable arity.
+- Added a Git history, topic map and 30 independently runnable folders.
+
+
 ## 1.1.0
 
 - Added binary heap, disjoint sets, left-leaning red-black tree, degree-two B-tree, Fibonacci heap and weighted graph libraries.

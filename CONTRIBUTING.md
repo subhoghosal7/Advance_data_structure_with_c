@@ -1,10 +1,10 @@
-# Contributing to CLRS-C
+# Contributing to Advance_data_structure_with_c
 
 ## One small iteration
 
 1. Choose one observable behavior. Write a short user story and a concrete acceptance example in an issue. Identify the earliest library that can supply the operation.
 2. Add a failing test to that library. Include the empty case, a normal case and a boundary. For a new data structure, state its invariant before coding.
-3. Implement only that behavior. Reuse public operations from previous packages. Add direct dependencies to CMakeLists.txt and the corresponding archive order to the root Makefile. Avoid cycles. Only the AVL implementation needs the private BST balancing interface.
+3. Implement only that behavior. Reuse public operations from previous packages. Add direct dependencies to CMakeLists.txt and the corresponding archive order to the root Makefile. Avoid cycles. AVL uses the private BST balancing interface. Order statistics and interval search use the private red-black augmentation interface.
 4. Run the local scripts, update the folder README and record the expected output. Check the package that depends on the change. For instance, after changing array growth run the queue and graph suites.
 5. Run the full checks below. Open a focused pull request with test evidence, complexity and any ownership changes. After review, record the outcome in the changelog and decide on the next increment.
 

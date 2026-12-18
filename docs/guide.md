@@ -58,3 +58,7 @@ Run `make clean && make CFLAGS="-O0 -g" slist`. With GDB installed, start `gdb b
 16. [Graphs](../16_graph/README.md) use zero-based vertex indices and weighted edges. The traversal callback receives a pointer to a size_t. The Kruskal callback receives a pointer to an Edge. Copy records you want to retain before returning. Traversal uses the edges without their weights. On the example graph Kruskal takes weights 1, 2 and 3 and skips the heavier edge.
 
 The new ordered sets use rb_ and bt_ prefixes. Both reject duplicates. The heaps accept duplicates. Each package README explains its own performance guarantees.
+
+## Further projects
+
+Use the [coverage map](coverage.md) to select projects 17–30. Each folder includes its own example output and exercise. Compare projects 18 and 19 carefully. An overlap query on a set of intervals and a rectangle query on a set of points return different kinds of results.

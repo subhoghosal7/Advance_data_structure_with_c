@@ -26,5 +26,5 @@ jobs:
       - run: make package
       - uses: actions/upload-artifact@v4
         with:
-          name: clrs-c-${{ matrix.compiler }}
+          name: Advance_data_structure_with_c-${{ matrix.compiler }}
           path: build/package/*.tar.gz

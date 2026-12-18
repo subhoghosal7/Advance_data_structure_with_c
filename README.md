@@ -1,12 +1,14 @@
-# CLRS-C · Data structures in C17
+# Advance_data_structure_with_c
 
-**15 reusable libraries · 16 teaching projects · MIT license**
+**29 reusable C17 libraries · 30 teaching projects · MIT license**
 
 [Student guide](docs/guide.md) · [Development workflow](CONTRIBUTING.md) · [Release notes](CHANGELOG.md) · [License](LICENSE)
 
-Start with a singly linked list. Reuse it in a queue, walk a binary search tree with that queue, then visit a graph with the same code. The final graph project combines five earlier libraries to explore traversal and minimum spanning forests.
+Start with a singly linked list. Reuse it in a queue, walk a binary search tree with that queue, then visit a graph with the same code. The graph project combines five earlier libraries to explore traversal and minimum spanning forests.
 
 These original teaching examples are inspired by *Introduction to Algorithms* by Cormen, Leiserson, Rivest and Stein. The collection also includes AVL trees and other supplementary exercises.
+
+[CLRS coverage and implementation limits](docs/coverage.md) · [Git workflow](docs/git.md)
 
 ## Quick start on Ubuntu 24.04
 
@@ -14,7 +16,15 @@ Install the compiler, GNU Make, archive tools and optional development prerequis
 
 ```sh
 sudo apt update
-sudo apt install -y build-essential unzip python3 python3-venv
+sudo apt install -y build-essential git unzip python3 python3-venv
+```
+
+After downloading the source ZIP, extract it into a fresh directory and enter the project.
+
+```sh
+unzip ~/Downloads/Advance_data_structure_with_c.zip
+cd Advance_data_structure_with_c
+git status
 ```
 
 From the extracted project root, start with the first list. This path needs only a C17 compiler, GNU Make, Bash and binutils.
@@ -56,12 +66,26 @@ Every numbered folder includes its own README, Makefile and five executable scri
 | [08 · Binary search tree](08_bst/README.md) | `make bst` | stack queue |
 | [09 · AVL tree](09_avl/README.md) | `make avl` | bst |
 | [10 · Student scheduler](10_lab/README.md) | `make lab` | queue clist hash stack avl |
-| [11 · Binary heap](11_heap/README.md) | `make heap` | array |
+| [11 · Binary and d-ary heap](11_heap/README.md) | `make heap` | array |
 | [12 · Disjoint sets](12_dsu/README.md) | `make dsu` | array |
 | [13 · Red-black tree](13_rbtree/README.md) | `make rbtree` | Shared types |
 | [14 · B-tree](14_btree/README.md) | `make btree` | Shared types |
 | [15 · Fibonacci heap](15_fib/README.md) | `make fib` | Shared types |
 | [16 · Weighted graph](16_graph/README.md) | `make graph` | array queue stack heap dsu |
+| [17 · Order-statistic tree](17_order/README.md) | `make order` | rbtree |
+| [18 · Interval tree](18_interval/README.md) | `make interval` | rbtree |
+| [19 · 2D range tree](19_range/README.md) | `make range` | Shared types |
+| [20 · Binomial heap](20_binomial/README.md) | `make binomial` | Shared types |
+| [21 · van Emde Boas tree](21_veb/README.md) | `make veb` | Shared types |
+| [22 · Direct-address table](22_direct/README.md) | `make direct` | array |
+| [23 · Open addressing](23_probe/README.md) | `make probe` | array |
+| [24 · Linked-list disjoint sets](24_linkedsets/README.md) | `make linkedsets` | Shared types |
+| [25 · Adjacency matrix](25_matrix/README.md) | `make matrix` | graph |
+| [26 · Fenwick tree](26_fenwick/README.md) | `make fenwick` | Shared types |
+| [27 · Segment tree](27_segment/README.md) | `make segment` | Shared types |
+| [28 · Prefix trie](28_trie/README.md) | `make trie` | Shared types |
+| [29 · Double-ended queue](29_deque/README.md) | `make deque` | dlist |
+| [30 · Static perfect hashing](30_perfect/README.md) | `make perfect` | Shared types |
 
 ## Development commands
 
@@ -119,6 +143,10 @@ make build/libslist.a
 cc -std=c17 -Iinclude -I01_slist first.c build/libslist.a -o build/first
 ./build/first
 ```
+
+## Git history
+
+The included repository starts on `main`. Compare `v1.1.0` and `v1.2.0` with `git diff --stat v1.1.0 v1.2.0`. Use `git log --oneline --decorate` to inspect the changes. There is no configured remote.
 
 ## Boundaries
 
