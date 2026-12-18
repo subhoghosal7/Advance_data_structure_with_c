@@ -23,3 +23,7 @@ env:
 lint:
 	$(MAKE) -C ../.. lint-module MODULE=$(MODULE)
 check: lint test run
+
+.PHONY: debug gdb valgrind vgdb
+debug gdb valgrind vgdb:
+	$(MAKE) -C ../.. $@ MODULE=$(MODULE)

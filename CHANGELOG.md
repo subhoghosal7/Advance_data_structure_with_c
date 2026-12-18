@@ -1,5 +1,10 @@
 # Release history
 
+## 1.4.0
+
+- Added isolated debug builds and GDB, Memcheck and combined vgdb checks for every module.
+- Added per-program diagnostics, a debugging lab and a GitHub Actions job for debugger logs.
+
 ## 1.3.1
 
 - Avoid duplicate main definitions when a pre-1.3 build directory remains after an upgrade.

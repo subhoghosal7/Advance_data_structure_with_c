@@ -29,3 +29,18 @@ jobs:
         with:
           name: Advance_data_structure_with_c-${{ matrix.compiler }}
           path: build/package/*.tar.gz
+
+  debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install debugging tools
+        run: sudo apt-get update && sudo apt-get install -y gdb valgrind libc6-dbg
+      - name: Run GDB and Memcheck together
+        run: make -j2 vgdb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: debugger-logs
+          path: build/debug/logs/

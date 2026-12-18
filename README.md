@@ -112,6 +112,19 @@ Every numbered folder includes its own README, Makefile and five executable scri
 | [29 · Double-ended queue](modules/29_deque/README.md) | `make deque` | dlist |
 | [30 · Static perfect hashing](modules/30_perfect/README.md) | `make perfect` | Shared types |
 
+## GDB and Valgrind
+
+[View the per-program verification report](docs/debug-results.md)
+
+Install the optional debugging tools on Ubuntu and run both checks together.
+
+```sh
+sudo apt install -y gdb valgrind libc6-dbg
+make -j4 vgdb
+```
+
+For one module, run `make vgdb MODULE=interval`. Use `make gdb` or `make valgrind` for separate checks. The [debugging guide](docs/debugging.md) explains the per-program reports in `build/debug/logs/` and includes an interactive linked-list exercise.
+
 ## Development commands
 
 | Command | Result |
@@ -171,7 +184,7 @@ cc -std=c17 -Iinclude first.c build/libslist.a -o build/first
 
 ## Git history
 
-The included repository starts on `main`. Compare `v1.1.0` and `v1.3.0` with `git diff --stat v1.1.0 v1.3.0`. Use `git log --oneline --decorate` to inspect the changes. There is no configured remote.
+The included repository starts on `main`. Compare `v1.1.0` and `v1.4.0` with `git diff --stat v1.1.0 v1.4.0`. Use `git log --oneline --decorate` to inspect the changes. There is no configured remote.
 
 ## Boundaries
 

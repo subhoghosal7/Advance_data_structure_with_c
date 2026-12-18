@@ -107,3 +107,16 @@ lint-module:
 	@test -n "$(filter $(MODULE),$(MODULES) lab)"
 	$(FORMATTER) --dry-run --Werror $(LOCAL_C) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(WARN) -Wshadow -Wstrict-prototypes -Wconversion -Wformat=2 -fsyntax-only $(LOCAL_C)
+
+# Keep ordinary, sanitizer and debugger builds independent.
+.PHONY: debug gdb valgrind vgdb
+DEBUG_DIR := build/debug
+DEBUG_PROGRAMS := $(addprefix $(DEBUG_DIR)/,$(notdir $(TESTS) $(DEMOS))) $(DEBUG_DIR)/lab
+ifneq ($(strip $(MODULE)),)
+DEBUG_PROGRAMS := $(if $(filter lab,$(MODULE)),$(DEBUG_DIR)/lab,$(DEBUG_DIR)/test-$(MODULE) $(DEBUG_DIR)/demo-$(MODULE))
+endif
+debug:
+	@case " $(MODULES) lab " in *" $(MODULE) "*) ;; *) test -z "$(MODULE)" || { echo "Unknown module $(MODULE)"; exit 2; } ;; esac
+	$(MAKE) BUILD=$(DEBUG_DIR) CFLAGS="-O0 -g3 -fno-omit-frame-pointer" $(DEBUG_PROGRAMS)
+gdb valgrind vgdb: debug
+	./scripts/debug-check.sh $@ $(DEBUG_PROGRAMS)
