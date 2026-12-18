@@ -50,12 +50,12 @@ Run `make clean && make CFLAGS="-O0 -g" slist`. With GDB installed, start `gdb b
 
 ## Advanced labs
 
-11. [Binary heap](../11_heap/README.md) stores one complete binary tree in an array. A node at i has children at 2i + 1 and 2i + 2 if those indices are in range.
-12. [Disjoint sets](../12_dsu/README.md) track connected components. A repeated union returns DS_DUPLICATE. Check that the component count falls only after successful merges.
-13. [Red-black trees](../13_rbtree/README.md) use left-leaning links. Compare the equal black-height condition with the AVL height condition.
-14. [B-trees](../14_btree/README.md) keep multiple sorted keys per node. Trace the promoted key after a split and the separator used during a merge.
-15. [Fibonacci heaps](../15_fib/README.md) defer linking until extraction. A handle is borrowed, belongs to a single current heap and becomes invalid after its item is removed. Meld requires identical widths and comparator function pointers.
-16. [Graphs](../16_graph/README.md) use zero-based vertex indices and weighted edges. The traversal callback receives a pointer to a size_t. The Kruskal callback receives a pointer to an Edge. Copy records you want to retain before returning. Traversal uses the edges without their weights. On the example graph Kruskal takes weights 1, 2 and 3 and skips the heavier edge.
+11. [Binary heap](../modules/11_heap/README.md) stores one complete binary tree in an array. A node at i has children at 2i + 1 and 2i + 2 if those indices are in range.
+12. [Disjoint sets](../modules/12_dsu/README.md) track connected components. A repeated union returns DS_DUPLICATE. Check that the component count falls only after successful merges.
+13. [Red-black trees](../modules/13_rbtree/README.md) use left-leaning links. Compare the equal black-height condition with the AVL height condition.
+14. [B-trees](../modules/14_btree/README.md) keep multiple sorted keys per node. Trace the promoted key after a split and the separator used during a merge.
+15. [Fibonacci heaps](../modules/15_fib/README.md) defer linking until extraction. A handle is borrowed, belongs to a single current heap and becomes invalid after its item is removed. Meld requires identical widths and comparator function pointers.
+16. [Graphs](../modules/16_graph/README.md) use zero-based vertex indices and weighted edges. The traversal callback receives a pointer to a size_t. The Kruskal callback receives a pointer to an Edge. Copy records you want to retain before returning. Traversal uses the edges without their weights. On the example graph Kruskal takes weights 1, 2 and 3 and skips the heavier edge.
 
 The new ordered sets use rb_ and bt_ prefixes. Both reject duplicates. The heaps accept duplicates. Each package README explains its own performance guarantees.
 

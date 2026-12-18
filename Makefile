@@ -3,7 +3,7 @@ BUILD ?= build
 CFLAGS ?= -O2 -g
 WARN = -std=c17 -Wall -Wextra -Wpedantic -Werror
 MODULES = slist dlist clist array stack queue hash bst avl heap dsu rbtree btree fib graph order interval range binomial veb direct probe linkedsets matrix fenwick segment trie deque perfect
-CPPFLAGS += -Iinclude $(addprefix -I,$(wildcard [0-9]*_*))
+CPPFLAGS += -Iinclude
 LIBS = $(MODULES:%=$(BUILD)/lib%.a)
 DEMOS = $(MODULES:%=$(BUILD)/demo-%)
 TESTS = $(MODULES:%=$(BUILD)/test-%)
@@ -21,31 +21,51 @@ $(BUILD):
 	mkdir -p $@
 $(BUILD)/lib%.a: $(BUILD)/%.o
 	$(AR) rcs $@ $<
-# The third argument lists static dependencies in linker order.
+# The second argument lists static dependencies in linker order.
 define module
-$(BUILD)/$(1).o: $(2)/$(1).c | $(BUILD)
+$(BUILD)/$(1).o: src/$(1).c | $(BUILD)
 	$$(CC) $$(CPPFLAGS) $$(WARN) $$(CFLAGS) -MMD -MP -c $$< -o $$@
-$(BUILD)/demo-$(1): $(2)/demo.c $(BUILD)/lib$(1).a $$(addprefix $(BUILD)/lib,$$(addsuffix .a,$(3))) | $(BUILD)
+$(BUILD)/demo-$(1): examples/$(1).c $(BUILD)/lib$(1).a $$(addprefix $(BUILD)/lib,$$(addsuffix .a,$(2))) | $(BUILD)
 	$$(CC) $$(CPPFLAGS) $$(WARN) $$(CFLAGS) -MMD -MP -MF $$@.d $$(filter %.c %.a,$$^) $$(LDFLAGS) -o $$@
-$(BUILD)/test-$(1): $(2)/test.c $(BUILD)/lib$(1).a $$(addprefix $(BUILD)/lib,$$(addsuffix .a,$(3))) | $(BUILD)
+$(BUILD)/test-$(1): tests/test_$(1).c $(BUILD)/lib$(1).a $$(addprefix $(BUILD)/lib,$$(addsuffix .a,$(2))) | $(BUILD)
 	$$(CC) $$(CPPFLAGS) $$(WARN) $$(CFLAGS) -MMD -MP -MF $$@.d $$(filter %.c %.a,$$^) $$(LDFLAGS) -o $$@
 $(1): $(BUILD)/test-$(1) $(BUILD)/demo-$(1)
 	./$(BUILD)/test-$(1)
 	./$(BUILD)/demo-$(1)
 endef
-$(eval $(call module,slist,01_slist,))
-$(eval $(call module,dlist,02_dlist,))
-$(eval $(call module,clist,03_clist,))
-$(eval $(call module,array,04_array,))
-$(eval $(call module,stack,05_stack,slist array))
-$(eval $(call module,queue,06_queue,slist array))
-$(eval $(call module,hash,07_hash,slist array))
-$(eval $(call module,bst,08_bst,stack queue slist array))
-$(eval $(call module,avl,09_avl,bst stack queue slist array))
+$(eval $(call module,slist,))
+$(eval $(call module,dlist,))
+$(eval $(call module,clist,))
+$(eval $(call module,array,))
+$(eval $(call module,stack,slist array))
+$(eval $(call module,queue,slist array))
+$(eval $(call module,hash,slist array))
+$(eval $(call module,bst,stack queue slist array))
+$(eval $(call module,avl,bst stack queue slist array))
+$(eval $(call module,heap,array))
+$(eval $(call module,dsu,array))
+$(eval $(call module,rbtree,))
+$(eval $(call module,btree,))
+$(eval $(call module,fib,))
+$(eval $(call module,graph,heap dsu stack queue slist array))
+$(eval $(call module,order,rbtree))
+$(eval $(call module,interval,rbtree))
+$(eval $(call module,range,))
+$(eval $(call module,binomial,))
+$(eval $(call module,veb,))
+$(eval $(call module,direct,array))
+$(eval $(call module,probe,array))
+$(eval $(call module,linkedsets,))
+$(eval $(call module,matrix,graph heap dsu stack queue slist array))
+$(eval $(call module,fenwick,))
+$(eval $(call module,segment,))
+$(eval $(call module,trie,))
+$(eval $(call module,deque,dlist))
+$(eval $(call module,perfect,))
 -include $(wildcard $(BUILD)/*.d)
 
 .PHONY: lab allocations
-$(BUILD)/lab: 10_lab/demo.c $(BUILD)/libavl.a $(BUILD)/libbst.a $(BUILD)/libstack.a $(BUILD)/libqueue.a $(BUILD)/libhash.a $(BUILD)/libclist.a $(BUILD)/libslist.a $(BUILD)/libarray.a | $(BUILD)
+$(BUILD)/lab: examples/lab.c $(BUILD)/libavl.a $(BUILD)/libbst.a $(BUILD)/libstack.a $(BUILD)/libqueue.a $(BUILD)/libhash.a $(BUILD)/libclist.a $(BUILD)/libslist.a $(BUILD)/libarray.a | $(BUILD)
 	$(CC) $(CPPFLAGS) $(WARN) $(CFLAGS) -MMD -MP -MF $@.d $(filter %.c %.a,$^) $(LDFLAGS) -o $@
 lab: $(BUILD)/lab
 	./$(BUILD)/lab
@@ -53,18 +73,12 @@ allocations:
 	mkdir -p build/count
 	$(CC) $(WARN) -c tests/allocations.c -o build/count/check.o
 	$(MAKE) BUILD=build/count CFLAGS="-O0 -g -Dmain=run_suite" LDFLAGS="build/count/check.o -Wl,--wrap=malloc,--wrap=free" test demo lab
-$(eval $(call module,heap,11_heap,array))
-$(eval $(call module,dsu,12_dsu,array))
-$(eval $(call module,rbtree,13_rbtree,))
-$(eval $(call module,btree,14_btree,))
-$(eval $(call module,fib,15_fib,))
-$(eval $(call module,graph,16_graph,heap dsu stack queue slist array))
 
 # Local developer tooling is isolated from the student build.
 FORMATTER := $(if $(wildcard .venv/bin/clang-format),.venv/bin/clang-format,clang-format)
 CMAKE := $(if $(wildcard .venv/bin/cmake),.venv/bin/cmake,cmake)
-SOURCES := $(wildcard [0-9]*_*/*.c tests/*.c examples/consumer/*.c)
-HEADERS := $(wildcard [0-9]*_*/*.h include/*.h)
+SOURCES := $(wildcard src/*.c examples/*.c tests/*.c examples/consumer/*.c)
+HEADERS := $(wildcard src/*.h include/*.h)
 .PHONY: env format lint check package
 env:
 	./scripts/bootstrap.sh
@@ -80,21 +94,8 @@ package:
 
 .PHONY: run lint-module
 run: demo lab
+LOCAL_C = $(wildcard src/$(MODULE).c tests/test_$(MODULE).c examples/$(MODULE).c)
 lint-module:
-	@test -n "$(FOLDER)"
-	$(FORMATTER) --dry-run --Werror $(wildcard $(FOLDER)/*.[ch]) $(wildcard include/*.h)
-	$(CC) $(CPPFLAGS) $(WARN) -Wshadow -Wstrict-prototypes -Wconversion -Wformat=2 -fsyntax-only $(wildcard $(FOLDER)/*.c)
-$(eval $(call module,order,17_order,rbtree))
-$(eval $(call module,interval,18_interval,rbtree))
-$(eval $(call module,range,19_range,))
-$(eval $(call module,binomial,20_binomial,))
-$(eval $(call module,veb,21_veb,))
-$(eval $(call module,direct,22_direct,array))
-$(eval $(call module,probe,23_probe,array))
-$(eval $(call module,linkedsets,24_linkedsets,))
-$(eval $(call module,matrix,25_matrix,graph heap dsu stack queue slist array))
-$(eval $(call module,fenwick,26_fenwick,))
-$(eval $(call module,segment,27_segment,))
-$(eval $(call module,trie,28_trie,))
-$(eval $(call module,deque,29_deque,dlist))
-$(eval $(call module,perfect,30_perfect,))
+	@test -n "$(filter $(MODULE),$(MODULES) lab)"
+	$(FORMATTER) --dry-run --Werror $(LOCAL_C) $(HEADERS)
+	$(CC) $(CPPFLAGS) $(WARN) -Wshadow -Wstrict-prototypes -Wconversion -Wformat=2 -fsyntax-only $(LOCAL_C)

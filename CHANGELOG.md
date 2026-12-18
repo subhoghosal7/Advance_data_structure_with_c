@@ -1,5 +1,11 @@
 # Release history
 
+## 1.3.0
+
+- Consolidated implementations, headers, tests and examples into shared directories.
+- Moved numbered lessons and their launchers under modules/ while preserving Make targets and installed library names.
+- Updated the CMake builds, lint rules and documentation links.
+
 ## 1.2.0
 
 - Added 14 teaching packages covering augmentation, search, hashing, priority queues and alternate representations.

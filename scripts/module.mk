@@ -4,22 +4,22 @@
 all: build
 ifeq ($(MODULE),lab)
 build:
-	$(MAKE) -C .. build/lab
+	$(MAKE) -C ../.. build/lab
 test run:
-	$(MAKE) -C .. lab
+	$(MAKE) -C ../.. lab
 else
 build:
-	$(MAKE) -C .. build/demo-$(MODULE) build/test-$(MODULE)
+	$(MAKE) -C ../.. build/demo-$(MODULE) build/test-$(MODULE)
 test:
-	$(MAKE) -C .. build/test-$(MODULE)
-	../build/test-$(MODULE)
+	$(MAKE) -C ../.. build/test-$(MODULE)
+	../../build/test-$(MODULE)
 	@echo "PASS $(MODULE)"
 run:
-	$(MAKE) -C .. build/demo-$(MODULE)
-	../build/demo-$(MODULE)
+	$(MAKE) -C ../.. build/demo-$(MODULE)
+	../../build/demo-$(MODULE)
 endif
 env:
-	$(MAKE) -C .. env
+	$(MAKE) -C ../.. env
 lint:
-	$(MAKE) -C .. lint-module FOLDER=$(notdir $(CURDIR))
+	$(MAKE) -C ../.. lint-module MODULE=$(MODULE)
 check: lint test run

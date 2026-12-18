@@ -30,11 +30,11 @@ git status
 From the extracted project root, start with the first list. This path needs only a C17 compiler, GNU Make, Bash and binutils.
 
 ```sh
-cd 01_slist
+cd modules/01_slist
 ./build.sh
 ./test.sh
 ./run.sh
-cd ..
+cd ../..
 ```
 
 For the full development workflow, run the following in the repository root. Setup downloads pinned CMake and clang-format packages into a local Python environment. It leaves the system compiler unchanged.
@@ -50,42 +50,57 @@ source .venv/bin/activate
 
 The scripts work without activation after setup. Plain builds, tests and demos work offline. Use `deactivate` when finished if you activated the environment.
 
+## Shared layout
+
+| Directory | Purpose | Example |
+|---|---|---|
+| [src/](src/) | C implementations and private tree headers | [interval.c](src/interval.c) |
+| [include/](include/) | Public headers and common types | [interval.h](include/interval.h) |
+| [tests/](tests/) | Regression suites and allocation checks | [test_interval.c](tests/test_interval.c) |
+| [examples/](examples/) | Runnable demos, the scheduler and an external consumer | [interval.c](examples/interval.c) |
+| [modules/](modules/) | Numbered lessons, local Makefiles and launcher scripts | [Interval tree](modules/18_interval/README.md) |
+| [docs/](docs/) | Student guide, topic map and Git workflow | [Student guide](docs/guide.md) |
+| [scripts/](scripts/) | Shared setup, module rules and verification | [Module checks](scripts/verify-modules.sh) |
+| [cmake/](cmake/) | Installed package configuration | [CLRS config](cmake/CLRSConfig.cmake.in) |
+
+For a single lesson, run `make interval` from the root or `./modules/18_interval/run.sh` from the root. Edit the corresponding shared source file and repeat the command. Make automatically rebuilds affected targets. The generated files live under `build/` and are ignored by Git.
+
 ## Learning sequence
 
 Every numbered folder includes its own README, Makefile and five executable scripts. Keep the folders together. Running one project builds its dependency chain through the shared Makefile. The first three lists use separate node layouts so you can compare the pointer operations.
 
 | Project | Run from the root | Direct dependencies |
 |---|---|---|
-| [01 · Singly linked list](01_slist/README.md) | `make slist` | Shared types |
-| [02 · Doubly linked list](02_dlist/README.md) | `make dlist` | Shared types |
-| [03 · Circular linked list](03_clist/README.md) | `make clist` | Shared types |
-| [04 · Dynamic array](04_array/README.md) | `make array` | Shared types |
-| [05 · Stack](05_stack/README.md) | `make stack` | slist array |
-| [06 · Queue](06_queue/README.md) | `make queue` | slist array |
-| [07 · Hash table](07_hash/README.md) | `make hash` | array slist |
-| [08 · Binary search tree](08_bst/README.md) | `make bst` | stack queue |
-| [09 · AVL tree](09_avl/README.md) | `make avl` | bst |
-| [10 · Student scheduler](10_lab/README.md) | `make lab` | queue clist hash stack avl |
-| [11 · Binary and d-ary heap](11_heap/README.md) | `make heap` | array |
-| [12 · Disjoint sets](12_dsu/README.md) | `make dsu` | array |
-| [13 · Red-black tree](13_rbtree/README.md) | `make rbtree` | Shared types |
-| [14 · B-tree](14_btree/README.md) | `make btree` | Shared types |
-| [15 · Fibonacci heap](15_fib/README.md) | `make fib` | Shared types |
-| [16 · Weighted graph](16_graph/README.md) | `make graph` | array queue stack heap dsu |
-| [17 · Order-statistic tree](17_order/README.md) | `make order` | rbtree |
-| [18 · Interval tree](18_interval/README.md) | `make interval` | rbtree |
-| [19 · 2D range tree](19_range/README.md) | `make range` | Shared types |
-| [20 · Binomial heap](20_binomial/README.md) | `make binomial` | Shared types |
-| [21 · van Emde Boas tree](21_veb/README.md) | `make veb` | Shared types |
-| [22 · Direct-address table](22_direct/README.md) | `make direct` | array |
-| [23 · Open addressing](23_probe/README.md) | `make probe` | array |
-| [24 · Linked-list disjoint sets](24_linkedsets/README.md) | `make linkedsets` | Shared types |
-| [25 · Adjacency matrix](25_matrix/README.md) | `make matrix` | graph |
-| [26 · Fenwick tree](26_fenwick/README.md) | `make fenwick` | Shared types |
-| [27 · Segment tree](27_segment/README.md) | `make segment` | Shared types |
-| [28 · Prefix trie](28_trie/README.md) | `make trie` | Shared types |
-| [29 · Double-ended queue](29_deque/README.md) | `make deque` | dlist |
-| [30 · Static perfect hashing](30_perfect/README.md) | `make perfect` | Shared types |
+| [01 · Singly linked list](modules/01_slist/README.md) | `make slist` | Shared types |
+| [02 · Doubly linked list](modules/02_dlist/README.md) | `make dlist` | Shared types |
+| [03 · Circular linked list](modules/03_clist/README.md) | `make clist` | Shared types |
+| [04 · Dynamic array](modules/04_array/README.md) | `make array` | Shared types |
+| [05 · Stack](modules/05_stack/README.md) | `make stack` | slist array |
+| [06 · Queue](modules/06_queue/README.md) | `make queue` | slist array |
+| [07 · Hash table](modules/07_hash/README.md) | `make hash` | array slist |
+| [08 · Binary search tree](modules/08_bst/README.md) | `make bst` | stack queue |
+| [09 · AVL tree](modules/09_avl/README.md) | `make avl` | bst |
+| [10 · Student scheduler](modules/10_lab/README.md) | `make lab` | queue clist hash stack avl |
+| [11 · Binary and d-ary heap](modules/11_heap/README.md) | `make heap` | array |
+| [12 · Disjoint sets](modules/12_dsu/README.md) | `make dsu` | array |
+| [13 · Red-black tree](modules/13_rbtree/README.md) | `make rbtree` | Shared types |
+| [14 · B-tree](modules/14_btree/README.md) | `make btree` | Shared types |
+| [15 · Fibonacci heap](modules/15_fib/README.md) | `make fib` | Shared types |
+| [16 · Weighted graph](modules/16_graph/README.md) | `make graph` | array queue stack heap dsu |
+| [17 · Order-statistic tree](modules/17_order/README.md) | `make order` | rbtree |
+| [18 · Interval tree](modules/18_interval/README.md) | `make interval` | rbtree |
+| [19 · 2D range tree](modules/19_range/README.md) | `make range` | Shared types |
+| [20 · Binomial heap](modules/20_binomial/README.md) | `make binomial` | Shared types |
+| [21 · van Emde Boas tree](modules/21_veb/README.md) | `make veb` | Shared types |
+| [22 · Direct-address table](modules/22_direct/README.md) | `make direct` | array |
+| [23 · Open addressing](modules/23_probe/README.md) | `make probe` | array |
+| [24 · Linked-list disjoint sets](modules/24_linkedsets/README.md) | `make linkedsets` | Shared types |
+| [25 · Adjacency matrix](modules/25_matrix/README.md) | `make matrix` | graph |
+| [26 · Fenwick tree](modules/26_fenwick/README.md) | `make fenwick` | Shared types |
+| [27 · Segment tree](modules/27_segment/README.md) | `make segment` | Shared types |
+| [28 · Prefix trie](modules/28_trie/README.md) | `make trie` | Shared types |
+| [29 · Double-ended queue](modules/29_deque/README.md) | `make deque` | dlist |
+| [30 · Static perfect hashing](modules/30_perfect/README.md) | `make perfect` | Shared types |
 
 ## Development commands
 
@@ -140,13 +155,13 @@ int main(void) {
 
 ```sh
 make build/libslist.a
-cc -std=c17 -Iinclude -I01_slist first.c build/libslist.a -o build/first
+cc -std=c17 -Iinclude first.c build/libslist.a -o build/first
 ./build/first
 ```
 
 ## Git history
 
-The included repository starts on `main`. Compare `v1.1.0` and `v1.2.0` with `git diff --stat v1.1.0 v1.2.0`. Use `git log --oneline --decorate` to inspect the changes. There is no configured remote.
+The included repository starts on `main`. Compare `v1.1.0` and `v1.3.0` with `git diff --stat v1.1.0 v1.3.0`. Use `git log --oneline --decorate` to inspect the changes. There is no configured remote.
 
 ## Boundaries
 

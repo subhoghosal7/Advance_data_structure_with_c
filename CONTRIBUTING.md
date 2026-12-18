@@ -8,6 +8,10 @@
 4. Run the local scripts, update the folder README and record the expected output. Check the package that depends on the change. For instance, after changing array growth run the queue and graph suites.
 5. Run the full checks below. Open a focused pull request with test evidence, complexity and any ownership changes. After review, record the outcome in the changelog and decide on the next increment.
 
+## File placement
+
+For a library named xyz use `src/xyz.c`, `include/xyz.h`, `tests/test_xyz.c` and `examples/xyz.c`. Keep private headers under `src/`. Put the README and local launchers under `modules/NN_xyz/`. Register the target in both root build systems and update the learning sequence.
+
 ## C conventions
 
 Use ISO C17. Public functions use a module prefix and lower snake case, such as `queue_enqueue`. Types use PascalCase, status constants use the DS_ prefix, and private functions are static. Retain the shared tree_ API for BST and AVL operations. Use descriptive identifiers for ownership and links. Short loop indices are acceptable in local loops.
