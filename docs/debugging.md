@@ -1,6 +1,6 @@
 # Debugging and memory checks
 
-The debug build uses GCC or Clang with C17, warnings as errors, no optimization, full debug symbols and frame pointers. Debug files live under `build/debug/`. This keeps Memcheck separate from AddressSanitizer. The normal build needs neither GDB nor Valgrind.
+The debug build uses GCC or Clang with C17, warnings as errors, no optimization, full debug symbols and frame pointers. Debug files live under `build/debug/`. This keeps Memcheck separate from AddressSanitizer. Compilation needs neither debugger. The standard test command requires Valgrind. GDB remains optional.
 
 ## Install on Ubuntu 24.04
 
@@ -15,6 +15,7 @@ Use matching libc debug symbols for the installed system libraries. The checks a
 
 | Command | Purpose |
 |---|---|
+| `make test` | Run functional tests and memory checks. Any leak fails the suite. |
 | `make -j4 debug` | Build debug binaries only |
 | `make gdb` | Launch each program in GDB, break at main, save a backtrace and verify a zero exit |
 | `make valgrind` | Run each program under Memcheck with full leak checks and origin tracking |

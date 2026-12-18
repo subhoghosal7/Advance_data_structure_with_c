@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(CLRS VERSION 1.4.0 LANGUAGES C)
+project(CLRS VERSION 1.5.0 LANGUAGES C)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(CTest)
@@ -9,6 +9,15 @@ set(CMAKE_C_EXTENSIONS OFF)
 option(CLRS_DEMOS "Build teaching examples" ON)
 set(headers "${CMAKE_INSTALL_INCLUDEDIR}/clrs")
 set(config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/CLRS")
+
+# Keep normal and leak tests separately identifiable in CTest output.
+function(clrs_leak_test target)
+  add_test(NAME leak-${target}
+    COMMAND valgrind --tool=memcheck --leak-check=full --show-leak-kinds=all
+      --errors-for-leak-kinds=all --track-origins=yes --error-exitcode=97
+      $<TARGET_FILE:${target}>)
+  set_tests_properties(leak-${target} PROPERTIES LABELS leak TIMEOUT 180)
+endfunction()
 
 # Declare only direct prerequisites. CMake passes the rest down the dependency chain.
 function(clrs_module name)
@@ -35,6 +44,10 @@ function(clrs_module name)
       target_compile_options(test-${name} PRIVATE -UNDEBUG)
     endif()
     add_test(NAME ${name} COMMAND test-${name})
+    clrs_leak_test(test-${name})
+    if(CLRS_DEMOS)
+      clrs_leak_test(demo-${name})
+    endif()
   endif()
   set_target_properties(${name} PROPERTIES OUTPUT_NAME clrs_${name})
   install(TARGETS ${name} EXPORT CLRSTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
@@ -75,6 +88,7 @@ if(CLRS_DEMOS)
   target_link_libraries(lab PRIVATE avl clist hash queue stack)
   if(BUILD_TESTING)
     add_test(NAME scheduler COMMAND lab)
+    clrs_leak_test(lab)
   endif()
 endif()
 

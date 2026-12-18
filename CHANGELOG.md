@@ -1,5 +1,11 @@
 # Release history
 
+## 1.5.0
+
+- Run Valgrind by default in the root and module test commands and in CTest.
+- Add a test that injects a deliberate leak into a temporary demo and verifies the failure.
+- Keep functional-only checks available through `make unit`.
+
 ## 1.4.0
 
 - Added isolated debug builds and GDB, Memcheck and combined vgdb checks for every module.

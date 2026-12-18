@@ -74,5 +74,6 @@ if [[ "$mode" != valgrind ]]; then
 fi
 if [[ "$mode" != gdb ]]; then
     grep -q 'ERROR SUMMARY: 0 errors' "$log.memcheck" || fail
+    grep -q 'in use at exit: 0 bytes in 0 blocks' "$log.memcheck" || fail
 fi
 echo "PASS $mode $program"

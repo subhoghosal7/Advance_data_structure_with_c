@@ -5,15 +5,11 @@ all: build
 ifeq ($(MODULE),lab)
 build:
 	$(MAKE) -C ../.. build/lab
-test run:
+run:
 	$(MAKE) -C ../.. lab
 else
 build:
 	$(MAKE) -C ../.. build/demo-$(MODULE) build/test-$(MODULE)
-test:
-	$(MAKE) -C ../.. build/test-$(MODULE)
-	../../build/test-$(MODULE)
-	@echo "PASS $(MODULE)"
 run:
 	$(MAKE) -C ../.. build/demo-$(MODULE)
 	../../build/demo-$(MODULE)
@@ -24,6 +20,6 @@ lint:
 	$(MAKE) -C ../.. lint-module MODULE=$(MODULE)
 check: lint test run
 
-.PHONY: debug gdb valgrind vgdb
-debug gdb valgrind vgdb:
+.PHONY: test unit debug gdb valgrind vgdb
+test unit debug gdb valgrind vgdb:
 	$(MAKE) -C ../.. $@ MODULE=$(MODULE)

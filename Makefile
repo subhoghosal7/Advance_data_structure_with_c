@@ -10,14 +10,22 @@ CPPFLAGS += -Iinclude
 LIBS = $(MODULES:%=$(BUILD)/lib%.a)
 DEMOS = $(MODULES:%=$(BUILD)/demo-%)
 TESTS = $(MODULES:%=$(BUILD)/test-%)
-.PHONY: all test demo clean sanitize $(MODULES)
+.PHONY: all test unit demo clean sanitize $(MODULES)
 all: $(LIBS) $(DEMOS) $(TESTS) $(BUILD)/lab
-test: $(TESTS)
-	@set -e; for t in $(TESTS); do ./$$t; echo "PASS $$t"; done
+# Standard tests require both functional checks and full Memcheck results.
+# The separate unit target also lets sanitizer builds avoid nested instrumentation.
+UNIT_PROGRAMS := $(TESTS) $(BUILD)/lab
+ifneq ($(strip $(MODULE)),)
+UNIT_PROGRAMS := $(if $(filter lab,$(MODULE)),$(BUILD)/lab,$(BUILD)/test-$(MODULE))
+endif
+test: unit valgrind
+	@echo "PASS functional and memory-leak checks"
+unit: $(UNIT_PROGRAMS)
+	@set -e; for t in $(UNIT_PROGRAMS); do ./$$t; echo "PASS $$t"; done
 demo: $(DEMOS)
 	@set -e; for d in $(DEMOS); do echo "=== $$d ==="; ./$$d; done
 sanitize:
-	$(MAKE) BUILD=build/sanitize CFLAGS="-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie" LDFLAGS="-no-pie" test demo lab
+	$(MAKE) BUILD=build/sanitize CFLAGS="-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie" LDFLAGS="-no-pie" unit demo
 clean:
 	rm -rf build
 $(BUILD):
@@ -80,7 +88,7 @@ lab: $(BUILD)/lab
 allocations:
 	mkdir -p build/count
 	$(CC) $(WARN) -c tests/allocations.c -o build/count/check.o
-	$(MAKE) BUILD=build/count CFLAGS="-O0 -g -Dmain=run_suite" LDFLAGS="build/count/check.o -Wl,--wrap=malloc,--wrap=free" test demo lab
+	$(MAKE) BUILD=build/count CFLAGS="-O0 -g -Dmain=run_suite" LDFLAGS="build/count/check.o -Wl,--wrap=malloc,--wrap=free" unit demo
 
 # Local developer tooling is isolated from the student build.
 FORMATTER := $(if $(wildcard .venv/bin/clang-format),.venv/bin/clang-format,clang-format)
@@ -95,7 +103,7 @@ format:
 lint:
 	$(FORMATTER) --dry-run --Werror $(HEADERS) $(SOURCES)
 	$(CC) $(CPPFLAGS) $(WARN) -Wshadow -Wstrict-prototypes -Wconversion -Wformat=2 -fsyntax-only $(SOURCES)
-check: lint test demo lab
+check: lint test demo
 package:
 	$(CMAKE) -S . -B build/package -DCMAKE_BUILD_TYPE=Release
 	$(CMAKE) --build build/package --target package

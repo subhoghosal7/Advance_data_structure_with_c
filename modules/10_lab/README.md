@@ -19,6 +19,8 @@ Run these commands in this folder with the repository intact. GNU Make builds pr
 ./lint.sh
 ```
 
+The test command includes [Valgrind leak checks](../../docs/debugging.md). Use `make unit` for functional checks only.
+
 The equivalent targets are `make build`, `make test`, `make run` and `make lint`. The run and test scripts also build any missing prerequisites.
 
 ## Expected output

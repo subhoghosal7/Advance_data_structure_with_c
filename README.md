@@ -16,7 +16,7 @@ Install the compiler, GNU Make, archive tools and optional development prerequis
 
 ```sh
 sudo apt update
-sudo apt install -y build-essential git unzip python3 python3-venv
+sudo apt install -y build-essential git unzip python3 python3-venv valgrind libc6-dbg
 ```
 
 After downloading the source ZIP, extract it into a fresh directory and enter the project.
@@ -27,7 +27,7 @@ cd Advance_data_structure_with_c
 git status
 ```
 
-From the extracted project root, start with the first list. This path needs only a C17 compiler, GNU Make, Bash and binutils.
+From the extracted project root, start with the first list. The test step uses Valgrind.
 
 ```sh
 cd modules/01_slist
@@ -112,11 +112,25 @@ Every numbered folder includes its own README, Makefile and five executable scri
 | [29 · Double-ended queue](modules/29_deque/README.md) | `make deque` | dlist |
 | [30 · Static perfect hashing](modules/30_perfect/README.md) | `make perfect` | Shared types |
 
+## Standard tests and memory leaks
+
+Run `./test.sh` or `make test`. The default suite runs 29 library tests and the scheduler, then runs Valgrind Memcheck on those 30 programs and all 29 demos. A missing Valgrind executable, any reported memory error, a nonzero exit or any bytes left allocated at exit fail the Make check. Full logs are in `build/debug/logs/valgrind/`.
+
+| Command | Scope |
+|---|---|
+| `./test.sh MODULE=hash` | Hash functional test plus Memcheck on the test and demo |
+| `./modules/18_interval/test.sh` | Same checks for the interval tree |
+| `make unit` | Fast functional checks only, without memory checks |
+| `make valgrind` | Memory checks only |
+| `scripts/verify-leak-detection.sh` | Verify that a temporary 13-byte leak makes the standard test command fail |
+
+The default CMake build registers 30 functional tests and 59 memory tests. Run `ctest --test-dir build/cmake -L leak --output-on-failure` after `scripts/verify-install.sh` to repeat the memory tests alone. With examples disabled, CTest checks the 29 remaining test programs.
+
 ## GDB and Valgrind
 
 [View the per-program verification report](docs/debug-results.md)
 
-Install the optional debugging tools on Ubuntu and run both checks together.
+Install the optional GDB debugger and the test dependencies on Ubuntu and run both checks together.
 
 ```sh
 sudo apt install -y gdb valgrind libc6-dbg
@@ -184,7 +198,7 @@ cc -std=c17 -Iinclude first.c build/libslist.a -o build/first
 
 ## Git history
 
-The included repository starts on `main`. Compare `v1.1.0` and `v1.4.0` with `git diff --stat v1.1.0 v1.4.0`. Use `git log --oneline --decorate` to inspect the changes. There is no configured remote.
+The included repository starts on `main`. Compare `v1.1.0` and `v1.5.0` with `git diff --stat v1.1.0 v1.5.0`. Use `git log --oneline --decorate` to inspect the changes. There is no configured remote.
 
 ## Boundaries
 
